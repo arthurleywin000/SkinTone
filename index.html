@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>AI Skin Tone Color Recommender</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:linear-gradient(135deg,#1d2671,#c33764);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+background:rgba(255,255,255,0.1);
+padding:40px;
+border-radius:15px;
+text-align:center;
+width:420px;
+backdrop-filter:blur(10px);
+}
+
+h1{
+margin-bottom:15px;
+}
+
+input{
+margin:20px 0;
+}
+
+.palette{
+display:flex;
+justify-content:center;
+gap:12px;
+margin-top:20px;
+}
+
+.color-box{
+width:50px;
+height:50px;
+border-radius:8px;
+}
+
+canvas{
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Color Recommender</h1>
+
+<p>Upload your photo</p>
+
+<input type="file" id="upload" accept="image/*">
+
+<div id="result"></div>
+
+<div class="palette" id="palette"></div>
+
+<canvas id="canvas"></canvas>
+
+</div>
+
+<script>
+
+document.getElementById("upload").addEventListener("change",analyzeImage);
+
+function analyzeImage(event){
+
+let file=event.target.files[0];
+let img=new Image();
+
+img.src=URL.createObjectURL(file);
+
+img.onload=function(){
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+canvas.width=img.width;
+canvas.height=img.height;
+
+ctx.drawImage(img,0,0);
+
+let data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+
+let total=0;
+let count=0;
+
+for(let i=0;i<data.length;i+=400){
+
+let r=data[i];
+let g=data[i+1];
+let b=data[i+2];
+
+let brightness=(r+g+b)/3;
+
+total+=brightness;
+count++;
+
+}
+
+let avg=total/count;
+
+detectTone(avg);
+
+}
+
+}
+
+function detectTone(value){
+
+let palette=document.getElementById("palette");
+let result=document.getElementById("result");
+
+palette.innerHTML="";
+
+let colors=[];
+
+if(value>200){
+
+result.innerText="Detected Tone: Fair";
+colors=["#000080","#50C878","#800020"];
+
+}
+
+else if(value>140){
+
+result.innerText="Detected Tone: Medium";
+colors=["#008080","#800080","#FFA500"];
+
+}
+
+else{
+
+result.innerText="Detected Tone: Dark";
+colors=["#FFFFFF","#FFD700","#FF69B4"];
+
+}
+
+colors.forEach(color=>{
+
+let box=document.createElement("div");
+box.className="color-box";
+box.style.background=color;
+
+palette.appendChild(box);
+
+});
+
+}
+
+</script>
+
+</body>
+
+</html>
